@@ -44,6 +44,7 @@ jobs:
 
       - name: Run GA optimizer
         run: |
+          set -euo pipefail
           EXCLUDE_ARGS=""
           if [ -n "${{ github.event.inputs.exclude_chara }}" ]; then
             for c in ${{ github.event.inputs.exclude_chara }}; do
@@ -59,14 +60,15 @@ jobs:
           LOOP_MIN=${{ github.event.inputs.loop_minutes }}
           END=$((SECONDS + LOOP_MIN * 60))
           i=0
-          while [ $SECONDS -lt $END ]; do
+          # loop_minutes=0 表示单轮：用 i -eq 0 保证至少执行一次，避免空跑假绿
+          while [ $i -eq 0 ] || [ $SECONDS -lt $END ]; do
             i=$((i+1))
             echo "===== 循环第 $i 轮（已跑 $((SECONDS/60)) 分钟）====="
             ./target/release/ga_optimize \
               $UMA_ARGS $EXCLUDE_ARGS \
               --pop ${{ github.event.inputs.pop }} \
               --gens ${{ github.event.inputs.gens }} \
-              --out ga_logs/run_$i || echo "[warn] 第 $i 轮失败，继续下一轮"
+              --out ga_logs/run_$i
           done
           echo "循环结束：共 $i 轮"
 

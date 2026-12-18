@@ -25,7 +25,9 @@ jobs:
         run: cargo build --release -p umasim --bin bench_base
 
       - name: cargo test 守门单测（umasim）
-        run: cargo test --release -p umasim 2>&1 | tail -40
+        run: |
+          set -o pipefail
+          cargo test --release -p umasim 2>&1 | tail -40
 
       - name: 上传 bench_base 产物
         uses: actions/upload-artifact@v4

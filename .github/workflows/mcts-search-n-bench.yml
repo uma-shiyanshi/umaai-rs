@@ -37,6 +37,7 @@ jobs:
         run: cargo build --release -p umasim --bin bench_base
       - name: Run bench search_n=$SN
         run: |
+          set -o pipefail
           ./target/release/bench_base --runs "$RUNS" --seed "$SEED" \
             --trainer mcts --search-n "$SN" --out "logs/sn$SN" 2>&1 | tee "logs/bench_sn$SN.log"
       - uses: actions/upload-artifact@v4

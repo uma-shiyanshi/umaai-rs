@@ -71,15 +71,18 @@ jobs:
 
           # 汇总：每匹马的 bench_base_results.csv 逐局 fitness
           rows = []
+          failures = []
           for idx, uma, name, out, err in results:
               if err:
                   print(f"[FAIL] {name}({uma}): {err}")
+                  failures.append(f"{name}({uma}): bench failed")
                   continue
               f = glob.glob(f"{out}/**/bench_base_results.csv", recursive=True)
               if not f:
                   f = glob.glob(f"{out}/**/*results*.csv", recursive=True)
               if not f:
                   print(f"[NOFILE] {name}({uma}) no results csv under {out}")
+                  failures.append(f"{name}({uma}): no results csv")
                   continue
               scores = []
               with open(f[0], newline='') as fh:
@@ -90,8 +93,12 @@ jobs:
               if not scores:
                   with open(f[0]) as fh:
                       print(f"[EMPTY] {name}({uma}) {f[0]} header={fh.readline()[:200]}")
+                  failures.append(f"{name}({uma}): no scores in {f[0]}")
                   continue
               rows.append((idx, uma, name, len(scores), scores))
+
+          if failures or not rows:
+              raise SystemExit(f"uma-scan failed: {len(failures)} failure(s), {len(rows)}/{len(UMAS)} parsed: {failures[:5]}")
 
           rows.sort(key=lambda r: -st.mean(r[4]))
           print("\n===== 排行（CRN 同种子同卡组，唯一变量=马娘） =====")
