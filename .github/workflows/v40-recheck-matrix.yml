@@ -71,6 +71,10 @@ jobs:
     needs: matrix
     runs-on: ubuntu-latest
     steps:
+      - name: completeness gate (needs result)
+        run: |
+          if [ "${{ needs.matrix.result }}" != "success" ]; then echo "::error::matrix 未全绿（${{ needs.matrix.result }}），汇总不得基于部分结果"; exit 1; fi
+    steps:
       - uses: actions/download-artifact@v4
         with: {pattern: v40-*, path: results}
       - name: Build promotion report
